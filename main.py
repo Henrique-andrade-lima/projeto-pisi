@@ -1,8 +1,12 @@
 from armazenamento import carregar
-from usuarios import adicionar_usuarios, remover_usuarios
-from remedios import adicionar_remedios, remover_remedio, listar
+from usuarios import adicionar_usuarios, remover_usuarios, editar_usuario
+from remedios import adicionar_remedios, remover_remedio, listar, editar_remedio
 from alarme import iniciar_alarmes
-from placar import mostrar_progresso
+from placar import mostrar_progresso, conquistas_e_ranking
+from catalogo_remedios import consultar_medicamentos
+from confirmar import confirmar_dose_manual, mostrar_pendencias
+from relatorio import mostrar_relatorio
+from estoque import gerenciar_estoque
 
 
 def menu():
@@ -15,9 +19,17 @@ def menu():
         "5": ("Listar tudo", listar),
         "6": ("Iniciar alarme", iniciar_alarmes),
         "7": ("Ver pontos e descontos", mostrar_progresso),
+        "8": ("Banco de medicamentos", consultar_medicamentos),
+        "9": ("Confirmar dose manualmente", confirmar_dose_manual),
+        "10": ("Editar usuário", editar_usuario),
+        "11": ("Editar remédio", editar_remedio),
+        "12": ("Relatório de adesão", mostrar_relatorio),
+        "13": ("Controle de estoque", gerenciar_estoque),
+        "14": ("Conquistas e ranking", conquistas_e_ranking),
         "0": ("Sair", None),
     }
     while True:
+        mostrar_pendencias(dados)
         print("\n=== Gerenciador de Remédios ===")
         for chave, (texto, _) in opcoes.items():
             print(f"{chave}- {texto}")
@@ -28,7 +40,7 @@ def menu():
         if escolha in opcoes:
             opcoes[escolha][1](dados)
         else:
-            print("Opção inválida. Escolha entre 0 e 7.")
+            print(f"Opção inválida. Escolha entre 0 e {len(opcoes) - 1}.")
 
 
 if __name__ == "__main__":

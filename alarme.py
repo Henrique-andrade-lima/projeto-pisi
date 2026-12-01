@@ -3,15 +3,21 @@ from datetime import datetime
 
 from progresso import registrar_confirmacao
 from recompensas import PONTOS_POR_DOSE
+from estoque import descontar_dose
 
 
-def _pedir_confirmacao(agora, nome, remedios, remedio, hhmm):
+def _pedir_confirmacao(dados, agora, nome, remedios, remedio, hhmm):
     resposta = input("   Você tomou? (s/n): ").strip().lower()
-    if resposta == "s":
-        registrar_confirmacao(nome, remedios, remedio["nome"], hhmm, agora.date())
+    if resposta != "s":
+        print("   Dose não registrada. Você pode confirmar depois em 'Confirmar dose manualmente'.")
+        return
+    if registrar_confirmacao(nome, remedios, remedio["nome"], hhmm, agora.date()):
         print(f"   ✅ Confirmado! +{PONTOS_POR_DOSE} pontos")
+        aviso = descontar_dose(dados, remedio)
+        if aviso:
+            print(f"   {aviso}")
     else:
-        print("   Dose não registrada.")
+        print("   Essa dose já estava confirmada.")
 
 
 def iniciar_alarmes(dados):
@@ -27,9 +33,7 @@ def iniciar_alarmes(dados):
                     if hhmm in r["horarios"] and chave not in avisados:
                         avisados.add(chave)
                         print(f"\a\a\a⏰ {hhmm} - {nome}: tomar {r['nome']} ({r['dosagem'] or 'sem dosagem'})")
-                        _pedir_confirmacao(agora, nome, remedios, r, hhmm)
+                        _pedir_confirmacao(dados, agora, nome, remedios, r, hhmm)
             time.sleep(5)
     except KeyboardInterrupt:
         print("\nAlarme encerrado.")
-
-        #a mudança foi feita aqui para que ele pudesse perguntar se o usuário tomou o remédio ou não.
